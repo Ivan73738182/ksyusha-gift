@@ -6,7 +6,7 @@
 <title>Тебе письмо</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:#4a1f3d;color:#ffe3ee;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:hidden}
+body{min-height:100vh;background:#4a1f3d;color:#ffe3ee;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:hidden;transition:background 1s}
 .screen{display:none;flex-direction:column;align-items:center;gap:18px;animation:fade .8s ease;width:100%}
 .screen.active{display:flex}
 @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -27,6 +27,10 @@ button:disabled{opacity:.8;cursor:default}
 .envelope.open .seal{transform:translateY(260px) rotate(60deg);opacity:0}
 .envelope.open .flap{transform:rotateX(180deg);z-index:0}
 .envelope.open .sheet{transform:translateY(-175px)}
+
+.eye{font-size:4.5rem;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+.ascii{font-family:monospace;color:#fff;font-size:.95rem;line-height:1.2;white-space:pre;text-shadow:0 0 8px #ff3b3b}
 
 .letter{max-width:340px;background:#fff6f0;color:#4a1f3d;border-radius:10px;padding:26px 22px;font-size:1.05rem;line-height:1.6;text-align:left;box-shadow:0 0 40px #ff9ecb;white-space:pre-line}
 
@@ -56,6 +60,27 @@ button:disabled{opacity:.8;cursor:default}
     <div class="seal"></div>
   </div>
   <div class="sub" style="font-size:1rem">открой, это тебе</div>
+</section>
+
+<section id="s6" class="screen">
+  <div class="eye">👁</div>
+  <h1>ВАС ЗАМЕТИЛИ</h1>
+</section>
+
+<section id="s7" class="screen">
+  <pre class="ascii">
+        .-"""""-.
+       /         \
+      |  X     X  |
+      |     ^     |
+      |   \_____/ |
+       \  ~~~~~  /
+        '-.___.-'
+         /  |  \
+        /___|___\
+          _/ \_
+  </pre>
+  <div class="sub" style="color:#ff6b6b">ты следующая...</div>
 </section>
 
 <section id="s4" class="screen">
@@ -127,11 +152,23 @@ function check() {
 $('btn').onclick = check;
 $('ans').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
 
+function scare() {
+  show('s6');
+  setTimeout(() => {
+    show('s7');
+    document.body.style.background = '#5a0000';
+  }, 2500);
+  setTimeout(() => {
+    document.body.style.background = '#4a1f3d';
+    show('s4');
+  }, 5000);
+}
+
 $('env').onclick = () => {
   if (opening) return;
   opening = true;
   $('env').classList.add('open');
-  setTimeout(() => show('s4'), 2600);
+  setTimeout(scare, 2600);
 };
 
 function fakeDone() { show('s5'); }
