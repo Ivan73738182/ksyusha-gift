@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тебе письмо</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#4a1f3d;color:#ffe3ee;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:hidden}
+.screen{display:none;flex-direction:column;align-items:center;gap:18px;animation:fade .8s ease}
+.screen.active{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h1{font-weight:normal;font-size:1.6rem;text-shadow:0 0 14px #ff7fb5}
+.sub{font-family:cursive;font-size:1.3rem;color:#ff8fc0}
+input{width:260px;max-width:80vw;padding:14px;border-radius:30px;border:1px solid #ff8fc0;background:rgba(255,255,255,.08);color:#fff;font-size:1.1rem;text-align:center;outline:none}
+button{padding:14px 40px;border-radius:30px;border:none;background:#ff8fc0;color:#4a1f3d;font-size:1.05rem;cursor:pointer;box-shadow:0 0 22px #ff8fc0}
+.hint{min-height:1.2em;color:#ffb3d1;font-size:.95rem}
+.envelope{width:280px;height:190px;background:#ffe0cc;border-radius:8px;position:relative;cursor:pointer;box-shadow:0 0 40px #ff9ecb;transition:transform .6s,opacity .6s}
+.envelope::before{content:"";position:absolute;inset:0;border-radius:8px;background:linear-gradient(to bottom right,transparent 49%,#f5c7b0 50%,transparent 51%),linear-gradient(to bottom left,transparent 49%,#f5c7b0 50%,transparent 51%)}
+.seal{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border-radius:50%;background:#d6336c;box-shadow:0 0 12px #000}
+.envelope.opened{transform:scale(.85);opacity:0}
+.letter{max-width:340px;background:#fff6f0;color:#4a1f3d;border-radius:10px;padding:26px 22px;font-size:1.05rem;line-height:1.6;text-align:left;box-shadow:0 0 40px #ff9ecb;white-space:pre-line}
+</style>
+</head>
+<body>
+
+<section id="s1" class="screen active">
+  <h1>Этот подарок закрыт ответом</h1>
+  <div class="sub">сколько тебе лет?</div>
+  <input id="ans" type="text" inputmode="numeric" placeholder="ответ" autocomplete="off">
+  <button id="btn">Открыть</button>
+  <div class="hint" id="hint"></div>
+</section>
+
+<section id="s2" class="screen">
+  <div class="sub">Ксюша, тебе письмо</div>
+  <div class="envelope" id="env"><div class="seal"></div></div>
+  <div class="sub" style="font-size:1rem">открой, это тебе</div>
+</section>
+
+<section id="s3" class="screen">
+  <div class="letter" id="letterText"></div>
+</section>
+
+<script>
+// ===== ЗДЕСЬ МЕНЯЙ ТЕКСТ =====
+const ANSWERS = ["13", "тринадцать"];   // правильный ответ на "сколько тебе лет"
+const HINTS = ["Неа 😏", "Подумай ещё", "Ты точно?", "Подсказка: ответ короткий 🙃"];
+const LETTER = `Ксюш,
+
+это маленький подарок, который придуман специально для тебя. Не суди строго за вопрос — просто хотелось, чтобы ты улыбнулась.
+
+Ты один из самых тёплых людей, которых я знаю. Рядом с тобой даже обычные дни становятся особенными.
+
+Спасибо, что ты есть.
+
+P.S. Тебе на самом деле 20, и ты всё равно самая лучшая.`;
+const SIGN = "С любовью, Ваня";
+// ==============================
+
+const $ = id => document.getElementById(id);
+let tries = 0;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+function check() {
+  const v = $('ans').value.trim().toLowerCase();
+  if (ANSWERS.includes(v)) { show('s2'); return; }
+  $('hint').textContent = HINTS[Math.min(tries, HINTS.length - 1)];
+  tries++;
+  $('ans').value = '';
+  $('ans').focus();
+}
+
+$('btn').onclick = check;
+$('ans').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+
+$('env').onclick = () => {
+  $('env').classList.add('opened');
+  setTimeout(() => show('s3'), 600);
+};
+
+$('letterText').textContent = LETTER + "\n\n" + SIGN;
+</script>
+</body>
+</html>
