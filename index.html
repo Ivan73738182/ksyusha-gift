@@ -13,12 +13,21 @@ body{min-height:100vh;background:#4a1f3d;color:#ffe3ee;font-family:Georgia,serif
 h1{font-weight:normal;font-size:1.6rem;text-shadow:0 0 14px #ff7fb5}
 .sub{font-family:cursive;font-size:1.3rem;color:#ff8fc0}
 input{width:260px;max-width:80vw;padding:14px;border-radius:30px;border:1px solid #ff8fc0;background:rgba(255,255,255,.08);color:#fff;font-size:1.1rem;text-align:center;outline:none}
-button{padding:14px 40px;border-radius:30px;border:none;background:#ff8fc0;color:#4a1f3d;font-size:1.05rem;cursor:pointer;box-shadow:0 0 22px #ff8fc0}
+button{padding:14px 40px;border-radius:30px;border:none;background:#ff8fc0;color:#4a1f3d;font-size:1.05rem;cursor:pointer;box-shadow:0 0 22px #ff8fc0;min-width:200px}
+button:disabled{opacity:.8;cursor:default}
 .hint{min-height:1.2em;color:#ffb3d1;font-size:.95rem}
-.envelope{width:280px;height:190px;background:#ffe0cc;border-radius:8px;position:relative;cursor:pointer;box-shadow:0 0 40px #ff9ecb;transition:transform .6s,opacity .6s}
-.envelope::before{content:"";position:absolute;inset:0;border-radius:8px;background:linear-gradient(to bottom right,transparent 49%,#f5c7b0 50%,transparent 51%),linear-gradient(to bottom left,transparent 49%,#f5c7b0 50%,transparent 51%)}
-.seal{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border-radius:50%;background:#d6336c;box-shadow:0 0 12px #000}
-.envelope.opened{transform:scale(.85);opacity:0}
+
+.envelope{width:280px;height:190px;position:relative;cursor:pointer;margin:30px 0 20px;perspective:800px}
+.back{position:absolute;inset:0;background:#e8b89c;border-radius:8px}
+.sheet{position:absolute;left:18px;right:18px;top:18px;height:150px;background:#fff6f0;border-radius:4px;z-index:1;transition:transform 1s ease 1.2s}
+.front{position:absolute;inset:0;background:#ffe0cc;border-radius:8px;z-index:2;box-shadow:0 0 40px #ff9ecb}
+.front::before{content:"";position:absolute;inset:0;border-radius:8px;background:linear-gradient(to bottom right,transparent 49%,#f5c7b0 50%,transparent 51%),linear-gradient(to bottom left,transparent 49%,#f5c7b0 50%,transparent 51%)}
+.flap{position:absolute;left:0;right:0;top:0;height:50%;background:#f5c7b0;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top center;z-index:3;transition:transform .8s ease .6s}
+.seal{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#d6336c;box-shadow:0 0 12px #000;z-index:4;transition:transform .8s ease-in,opacity .8s ease-in}
+.envelope.open .seal{transform:translateY(260px) rotate(60deg);opacity:0}
+.envelope.open .flap{transform:rotateX(180deg);z-index:0}
+.envelope.open .sheet{transform:translateY(-175px)}
+
 .letter{max-width:340px;background:#fff6f0;color:#4a1f3d;border-radius:10px;padding:26px 22px;font-size:1.05rem;line-height:1.6;text-align:left;box-shadow:0 0 40px #ff9ecb;white-space:pre-line}
 </style>
 </head>
@@ -34,7 +43,13 @@ button{padding:14px 40px;border-radius:30px;border:none;background:#ff8fc0;color
 
 <section id="s2" class="screen">
   <div class="sub">Ксюша, тебе письмо</div>
-  <div class="envelope" id="env"><div class="seal"></div></div>
+  <div class="envelope" id="env">
+    <div class="back"></div>
+    <div class="sheet"></div>
+    <div class="front"></div>
+    <div class="flap"></div>
+    <div class="seal"></div>
+  </div>
   <div class="sub" style="font-size:1rem">открой, это тебе</div>
 </section>
 
@@ -44,7 +59,7 @@ button{padding:14px 40px;border-radius:30px;border:none;background:#ff8fc0;color
 
 <script>
 // ===== ЗДЕСЬ МЕНЯЙ ТЕКСТ =====
-const ANSWERS = ["13", "тринадцать"];   // правильный ответ на "сколько тебе лет"
+const ANSWERS = ["13", "тринадцать"];
 const HINTS = ["Неа 😏", "Подумай ещё", "Ты точно?", "Подсказка: ответ короткий 🙃"];
 const LETTER = `Ксюш,
 
@@ -54,12 +69,14 @@ const LETTER = `Ксюш,
 
 Спасибо, что ты есть.
 
-P.S. Тебе на самом деле 20, и ты всё равно самая лучшая.`;
+P.S. Прости меня, пожалуйста, за всё. Я люблю тебя.`;
 const SIGN = "С любовью, Ваня";
 // ==============================
 
 const $ = id => document.getElementById(id);
 let tries = 0;
+let busy = false;
+let opening = false;
 
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -67,20 +84,32 @@ function show(id) {
 }
 
 function check() {
+  if (busy) return;
   const v = $('ans').value.trim().toLowerCase();
-  if (ANSWERS.includes(v)) { show('s2'); return; }
-  $('hint').textContent = HINTS[Math.min(tries, HINTS.length - 1)];
-  tries++;
-  $('ans').value = '';
-  $('ans').focus();
+  if (!v) return;
+  busy = true;
+  $('btn').textContent = 'Проверяю...';
+  $('btn').disabled = true;
+  setTimeout(() => {
+    busy = false;
+    $('btn').textContent = 'Открыть';
+    $('btn').disabled = false;
+    if (ANSWERS.includes(v)) { show('s2'); return; }
+    $('hint').textContent = HINTS[Math.min(tries, HINTS.length - 1)];
+    tries++;
+    $('ans').value = '';
+    $('ans').focus();
+  }, 3000);
 }
 
 $('btn').onclick = check;
 $('ans').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
 
 $('env').onclick = () => {
-  $('env').classList.add('opened');
-  setTimeout(() => show('s3'), 600);
+  if (opening) return;
+  opening = true;
+  $('env').classList.add('open');
+  setTimeout(() => show('s3'), 2600);
 };
 
 $('letterText').textContent = LETTER + "\n\n" + SIGN;
