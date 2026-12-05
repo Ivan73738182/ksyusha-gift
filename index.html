@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;background:#4a1f3d;color:#ffe3ee;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:hidden}
-.screen{display:none;flex-direction:column;align-items:center;gap:18px;animation:fade .8s ease}
+.screen{display:none;flex-direction:column;align-items:center;gap:18px;animation:fade .8s ease;width:100%}
 .screen.active{display:flex}
 @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 h1{font-weight:normal;font-size:1.6rem;text-shadow:0 0 14px #ff7fb5}
@@ -29,6 +29,11 @@ button:disabled{opacity:.8;cursor:default}
 .envelope.open .sheet{transform:translateY(-175px)}
 
 .letter{max-width:340px;background:#fff6f0;color:#4a1f3d;border-radius:10px;padding:26px 22px;font-size:1.05rem;line-height:1.6;text-align:left;box-shadow:0 0 40px #ff9ecb;white-space:pre-line}
+
+.fake{width:100%;max-width:420px;background:#0000aa;color:#fff;font-family:monospace;padding:14px;border:2px solid #fff;text-align:left;font-size:.85rem;line-height:1.5}
+.fake .title{text-align:center;background:#fff;color:#0000aa;margin-bottom:12px;padding:2px}
+.fake input{width:100%;max-width:none;background:#fff;color:#000;border:none;border-radius:0;font-family:monospace;padding:8px;text-align:left;font-size:1rem}
+.fake button{min-width:0;padding:8px 20px;border-radius:0;background:#fff;color:#0000aa;box-shadow:none;font-family:monospace;margin-top:10px;width:100%}
 </style>
 </head>
 <body>
@@ -51,6 +56,23 @@ button:disabled{opacity:.8;cursor:default}
     <div class="seal"></div>
   </div>
   <div class="sub" style="font-size:1rem">открой, это тебе</div>
+</section>
+
+<section id="s4" class="screen">
+  <div class="fake">
+    <div class="title">ВАШИ ФАЙЛЫ ЗАШИФРОВАНЫ!</div>
+    <div>Упс! Ты подверглась масштабной хакерской атаке 😂 Все файлы заблокированы, а у тебя есть 48 часов, чтобы ввести код.</div>
+    <div style="margin-top:10px">Чтобы получить код, напиши Ване 💕</div>
+    <div style="margin-top:14px">Введите код разблокировки:</div>
+    <input id="code" type="text" autocomplete="off">
+    <button id="codeBtn">Ввод</button>
+  </div>
+</section>
+
+<section id="s5" class="screen">
+  <h1>Ха-ха, это шутка 😂</h1>
+  <div class="sub">твои файлы в полном порядке</div>
+  <button id="readBtn">Читать письмо</button>
 </section>
 
 <section id="s3" class="screen">
@@ -109,8 +131,14 @@ $('env').onclick = () => {
   if (opening) return;
   opening = true;
   $('env').classList.add('open');
-  setTimeout(() => show('s3'), 2600);
+  setTimeout(() => show('s4'), 2600);
 };
+
+function fakeDone() { show('s5'); }
+$('codeBtn').onclick = fakeDone;
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') fakeDone(); });
+
+$('readBtn').onclick = () => show('s3');
 
 $('letterText').textContent = LETTER + "\n\n" + SIGN;
 </script>
